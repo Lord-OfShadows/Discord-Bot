@@ -5,6 +5,7 @@ import os
 import time
 import json
 from collections import defaultdict, deque
+from typing import Optional
 import requests
 from config import BotConfig
 from utils import load_json_file, save_json_file
@@ -196,6 +197,36 @@ async def embed(interaction: discord.Interaction):
     )
     embed.set_thumbnail(url="https://static.wikia.nocookie.net/mushoku-tensei/images/5/54/Rudeus_Greyrat_Anime.png")
     embed.add_field(name="Field 1", value="This is field 1", inline=False)
+    await interaction.response.send_message(embed=embed)
+
+
+@client.tree.command(name="userinfo", description="Show information about a user", guild=GUILD_ID)
+async def userinfo(interaction: discord.Interaction, member: Optional[discord.Member] = None):
+    target = member or interaction.user
+
+    if not isinstance(target, discord.Member):
+        try:
+            target = await interaction.guild.fetch_member(target.id)
+        except Exception:
+            await interaction.response.send_message("I couldn't fetch that member.", ephemeral=True)
+            return
+
+    roles = [role.name for role in sorted(target.roles, key=lambda r: r.position, reverse=True) if role.name != "@everyone"]
+    joined_at = target.joined_at.strftime("%Y-%m-%d %H:%M:%S") if target.joined_at else "Unknown"
+    created_at = target.created_at.strftime("%Y-%m-%d %H:%M:%S") if target.created_at else "Unknown"
+
+    embed = discord.Embed(
+        title=f"User Info - {target}",
+        color=discord.Color.blurple()
+    )
+    embed.set_thumbnail(url=target.display_avatar.url)
+    embed.add_field(name="Username", value=target.mention, inline=True)
+    embed.add_field(name="ID", value=str(target.id), inline=True)
+    embed.add_field(name="Bot", value="Yes" if target.bot else "No", inline=True)
+    embed.add_field(name="Created On", value=created_at, inline=False)
+    embed.add_field(name="Joined Server", value=joined_at, inline=False)
+    embed.add_field(name="Roles", value=", ".join(roles) if roles else "None", inline=False)
+
     await interaction.response.send_message(embed=embed)
 
 
