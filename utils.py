@@ -3,7 +3,7 @@ Utility functions for the Discord bot
 """
 import json
 import os
-from typing import Dict, Any
+from typing import Any
 
 
 def load_json_file(filepath: str, default: Any = None) -> Any:

@@ -16,8 +16,8 @@ class BotConfig:
     GUILD_ID = int(os.getenv("DISCORD_GUILD_ID", "0"))
     
     # Moderation Settings
-    MOD_LOG_CHANNEL_ID = os.getenv("MOD_LOG_CHANNEL_ID")
-    BANNED_WORDS = {w.lower() for w in os.getenv("BANNED_WORDS", "").split(",") if w.strip()}
+    MOD_LOG_CHANNEL_ID = int(os.getenv("MOD_LOG_CHANNEL_ID") or 0) or None
+    BANNED_WORDS = {w.strip().lower() for w in os.getenv("BANNED_WORDS", "").split(",") if w.strip()}
     
     # Spam Detection Settings
     SPAM_TIME_WINDOW = int(os.getenv("SPAM_TIME_WINDOW", "7"))  # seconds
@@ -37,7 +37,7 @@ class BotConfig:
             raise ValueError(
                 "Bot token not found. Please set DISCORD_BOT_TOKEN in your .env file."
             )
-        if not cls.GUILD_ID or cls.GUILD_ID == 0:
+        if not cls.GUILD_ID:
             raise ValueError(
                 "Guild ID not found or invalid. Please set DISCORD_GUILD_ID in your .env file."
             )
