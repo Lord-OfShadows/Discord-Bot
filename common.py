@@ -1,11 +1,17 @@
 """
 Pieces shared by both bot entry points (main.py and secondary.py).
 """
+import sys
+
 import discord
 from discord.ext import commands
 
 from config import BotConfig
 from __version__ import __version__
+
+# Windows consoles/pipes default to cp1252, which can't print emoji in logs or messages
+for stream in (sys.stdout, sys.stderr):
+    stream.reconfigure(encoding="utf-8", errors="replace")
 
 BotConfig.validate()
 GUILD = discord.Object(id=BotConfig.GUILD_ID)
