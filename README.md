@@ -1,11 +1,8 @@
-```
-██████╗ ██╗███████╗ ██████╗ ██████╗ ██████╗ ██████╗     ██████╗  ██████╗ ████████╗
-██╔══██╗██║██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔══██╗    ██╔══██╗██╔═══██╗╚══██╔══╝
-██║  ██║██║███████╗██║     ██║   ██║██████╔╝██║  ██║    ██████╔╝██║   ██║   ██║
-██║  ██║██║╚════██║██║     ██║   ██║██╔══██╗██║  ██║    ██╔══██╗██║   ██║   ██║
-██████╔╝██║███████║╚██████╗╚██████╔╝██║  ██║██████╔╝    ██████╔╝╚██████╔╝   ██║
-╚═════╝ ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═════╝     ╚═════╝  ╚═════╝    ╚═╝
-```
+<p align="center">
+  <img src="assets/cathedral_night.svg" alt="Animated ASCII art of a gothic cathedral at night, with a full moon between its towers" width="600">
+</p>
+
+# Discord Bot
 
 A Discord moderation bot built with [discord.py](https://discordpy.readthedocs.io/). It filters banned words, bans spammers, gives out roles from emoji reactions, and has the usual kick/ban/role commands, plus a few slash-command demos (embeds, buttons, dropdowns).
 
@@ -158,23 +155,9 @@ Kicks, bans, unbans and role changes are also posted to the mod log channel if y
 
 `secondary.py` checks every message from a human in this order:
 
-```
-  new message
-       │
-       ▼
- ┌──────────────────┐  yes   delete it ─► strike +1 (saved to strikes.json)
- │ has banned word? │ ─────►      │
- └──────────────────┘             ▼
-       │ no               strikes ≥ STRIKES_TO_BAN ? ──yes──► ban
-       ▼
- ┌──────────────────┐  yes
- │ too many msgs in │ ─────► delete it ─► ban immediately (no strikes)
- │ the time window? │
- └──────────────────┘
-       │ no
-       ▼
-  greeting check ("Hey") ─► run ! commands
-```
+1. **Banned word?** Delete the message and add a strike (saved to `strikes.json`). If the user now has `STRIKES_TO_BAN` strikes, ban them. Stop here.
+2. **Too many messages in the time window?** Delete the message and ban immediately, with no strikes. Stop here.
+3. **Otherwise**, reply to "Hey" greetings and run any `!` commands.
 
 **Profanity filter**
 - Case-insensitive. It matches words **inside** other words too: banning `ass` also catches `class`. Pick your list with that in mind.
