@@ -1,277 +1,237 @@
-# Discord Moderation Bot
+```
+██████╗ ██╗███████╗ ██████╗ ██████╗ ██████╗ ██████╗     ██████╗  ██████╗ ████████╗
+██╔══██╗██║██╔════╝██╔════╝██╔═══██╗██╔══██╗██╔══██╗    ██╔══██╗██╔═══██╗╚══██╔══╝
+██║  ██║██║███████╗██║     ██║   ██║██████╔╝██║  ██║    ██████╔╝██║   ██║   ██║
+██║  ██║██║╚════██║██║     ██║   ██║██╔══██╗██║  ██║    ██╔══██╗██║   ██║   ██║
+██████╔╝██║███████║╚██████╗╚██████╔╝██║  ██║██████╔╝    ██████╔╝╚██████╔╝   ██║
+╚═════╝ ╚═╝╚══════╝ ╚═════╝ ╚═════╝ ╚═╝  ╚═╝╚═════╝     ╚═════╝  ╚═════╝    ╚═╝
+```
 
-A feature-rich Discord bot built with discord.py that provides moderation tools, interactive UI components, and automated content filtering.
+A Discord moderation bot built with [discord.py](https://discordpy.readthedocs.io/). It filters banned words, bans spammers, gives out roles from emoji reactions, and has the usual kick/ban/role commands, plus a few slash-command demos (embeds, buttons, dropdowns).
 
-## Features
+## Contents
 
-### 🛡️ Moderation & Auto-Moderation
-- **Profanity Filter**: Automatically detects and deletes messages containing banned words
-- **Strike System**: Tracks user violations with automatic banning after reaching threshold
-- **Spam Detection**: Identifies and bans users sending too many messages in a short time window
-- **Manual Moderation**: Commands for kick, ban, unban, and role management
-- **Mod Logging**: Optional logging channel for all moderation actions
+- [Two bots in one repo](#two-bots-in-one-repo)
+- [Quick start](#quick-start)
+- [Configuration](#configuration)
+- [Commands](#commands)
+- [How auto-moderation works](#how-auto-moderation-works)
+- [Reaction roles](#reaction-roles)
+- [Project structure](#project-structure)
+- [Troubleshooting](#troubleshooting)
+- [Contributing](#contributing) · [License](#license)
 
-### 🎨 Interactive Components
-- **Color Role Selection**: React-based role assignment system with emoji reactions
-- **Dropdown Menus**: Interactive select menus for user choices
-- **Buttons**: Custom button interfaces with multiple styles
-- **Embeds**: Rich embedded messages with formatting
+## Two bots in one repo
 
-### 💬 Basic Features
-- Slash commands for modern Discord interaction
-- Message event handlers
-- Reaction role system
-- Custom greetings
+There are two entry points. Run **one** of them, not both at once with the same token.
 
-## Prerequisites
+| | `main.py` (basic) | `secondary.py` (moderation) |
+|---|:---:|:---:|
+| `/hello`, `/print`, `/embed`, `/menu` | ✅ | ✅ |
+| `/colorrole` + reaction roles | ✅ | |
+| `/userinfo`, `/button` | | ✅ |
+| `!` prefix commands (kick, ban, roles…) | | ✅ |
+| Profanity filter + strikes | | ✅ |
+| Spam detection | | ✅ |
+| Mod log channel | | ✅ |
 
-- Python 3.8 or higher
-- Discord Bot Token from [Discord Developer Portal](https://discord.com/developers/applications)
-- Discord Server with appropriate permissions
+The code they share (startup checks, command syncing, the basic slash commands) lives in `common.py`.
 
-## Installation
+## Quick start
 
-1. **Clone the repository**
-   ```bash
-   git clone https://github.com/EarnTHYPart/DiscordBot.git
-   cd DiscordBot
-   ```
+**You'll need:** Python 3.13+ and a bot application from the [Discord Developer Portal](https://discord.com/developers/applications).
 
-2. **Create a virtual environment**
-   ```bash
-   python -m venv .venv
-   ```
+### 1. Create the bot in Discord
 
-3. **Activate the virtual environment**
-   - Windows (PowerShell):
-     ```bash
-     .\.venv\Scripts\Activate.ps1
-     ```
-   - Windows (Git Bash):
-     ```bash
-     source .venv/Scripts/activate
-     ```
-   - Linux/Mac:
-     ```bash
-     source .venv/bin/activate
-     ```
+1. In the Developer Portal, create an application, open **Bot**, and copy the **token**.
+2. On the same page, turn on both **Privileged Gateway Intents**:
+   - **Message Content Intent**, so the bot can read messages for the filter and the `!` commands
+   - **Server Members Intent**, for `/userinfo` and member lookups
 
-4. **Install dependencies**
-   ```bash
-   pip install -r requirements.txt
-   ```
+   The bot won't connect without them.
+3. Under **OAuth2 → URL Generator**, tick `bot` and `applications.commands`, choose the [permissions](#bot-permissions) below, and open the generated link to invite the bot to your server.
+4. In Discord, turn on **Settings → Advanced → Developer Mode**, then right-click your server and choose **Copy Server ID**.
 
-5. **Configure environment variables**
-   
-   Copy the example file and fill in your values:
-   ```bash
-   cp .env.example .env
-   ```
-   
-   Or create a `.env` file manually:
-   ```env
-   DISCORD_BOT_TOKEN=your_bot_token_here
-   DISCORD_GUILD_ID=your_server_id_here
-   MOD_LOG_CHANNEL_ID=your_log_channel_id_here
-   BANNED_WORDS=word1,word2,word3
-   SPAM_TIME_WINDOW=7
-   SPAM_MESSAGE_LIMIT=5
-   STRIKES_TO_BAN=3
-   COMMAND_PREFIX=!
-   ```
+### 2. Install
+
+```bash
+git clone https://github.com/Lord-OfShadows/Discord-Bot.git
+cd Discord-Bot
+
+python -m venv .venv
+# Windows (PowerShell):  .\.venv\Scripts\Activate.ps1
+# Windows (Git Bash):    source .venv/Scripts/activate
+# Linux / macOS:         source .venv/bin/activate
+
+pip install -r requirements.txt
+```
+
+### 3. Configure
+
+```bash
+cp .env.example .env
+```
+
+Open `.env` and set at least `DISCORD_BOT_TOKEN` and `DISCORD_GUILD_ID`. Every setting is listed under [Configuration](#configuration).
+
+### 4. Run
+
+```bash
+python secondary.py   # full moderation bot
+# or
+python main.py        # basic bot with reaction roles
+```
+
+You should see something like:
+
+```
+Discord Bot v1.0.0 - Advanced Moderation Edition
+============================================================
+Configuration Summary:
+  Guild ID: 123456789012345678
+  ...
+============================================================
+Starting bot...
+✅ Logged in as YourBot#1234!
+```
+
+Slash commands are registered with your server each time the bot starts, so they show up straight away. If they don't, restart your Discord client.
 
 ## Configuration
 
-The bot uses a centralized configuration system through `config.py` which loads all settings from your `.env` file.
+All settings come from `.env` and are loaded by `config.py`.
 
-### Environment Variables
+| Variable | What it does | Default |
+|---|---|---|
+| `DISCORD_BOT_TOKEN` | The bot's login token. **Keep it secret.** | *required* |
+| `DISCORD_GUILD_ID` | The ID of the server the slash commands are registered in | *required* |
+| `MOD_LOG_CHANNEL_ID` | Channel ID where moderation actions are logged | *off* |
+| `BANNED_WORDS` | Comma-separated words, e.g. `word1, word2` (spaces and case don't matter) | *empty* |
+| `SPAM_TIME_WINDOW` | Length of the spam window, in seconds | `7` |
+| `SPAM_MESSAGE_LIMIT` | Sending this many messages within the window counts as spam | `5` |
+| `STRIKES_TO_BAN` | Number of banned-word strikes before an automatic ban | `3` |
+| `COMMAND_PREFIX` | Prefix for text commands | `!` |
 
-| Variable | Description | Default |
-|----------|-------------|---------|
-| `DISCORD_BOT_TOKEN` | Your bot's authentication token | *Required* |
-| `DISCORD_GUILD_ID` | Your Discord server ID | *Required* |
-| `MOD_LOG_CHANNEL_ID` | Channel ID for moderation logs | *Optional* |
-| `BANNED_WORDS` | Comma-separated list of profanity | `` |
-| `SPAM_TIME_WINDOW` | Time window for spam detection (seconds) | `7` |
-| `SPAM_MESSAGE_LIMIT` | Max messages allowed in time window | `5` |
-| `STRIKES_TO_BAN` | Number of strikes before auto-ban | `3` |
-| `COMMAND_PREFIX` | Bot command prefix | `!` |
+If either required value is missing, the bot stops at startup and tells you which one.
 
-**Note**: An `.env.example` file is provided as a template. Copy it to `.env` and fill in your actual values.
+### Bot permissions
 
-### Bot Permissions
+| Permission | Used for |
+|---|---|
+| View Channels, Send Messages, Read Message History | Basic operation |
+| Manage Messages | Deleting banned words and spam |
+| Kick Members / Ban Members | `!kick`, `!ban`, `!unban`, automatic bans |
+| Manage Roles | Reaction roles, `!addrole`, `!removerole` |
+| Add Reactions, Embed Links | `/colorrole`, embeds |
 
-Ensure your bot has these permissions:
-- Send Messages
-- Manage Messages (for deleting profanity/spam)
-- Manage Roles (for color roles and role commands)
-- Ban Members (for auto-moderation)
-- Kick Members (for manual moderation)
-- Add Reactions (for reaction roles)
-- Read Message History
-- View Channels
+> **Role order matters.** In **Server Settings → Roles**, the bot can only manage roles and members that sit *below* its own role, so drag the bot's role above everything it should manage.
 
-### Setting Up Roles
+## Commands
 
-For the color role system to work, create these roles in your server:
-- Red
-- Green
-- Blue
-- Yellow
-- Pink
+### Slash commands
 
-## Usage
+| Command | What it does | Who can use it | Bot |
+|---|---|---|---|
+| `/hello` | Says hello to you | Everyone | both |
+| `/print <text>` | Repeats your text | Everyone | both |
+| `/embed` | Shows an example embed | Everyone | both |
+| `/menu` | Shows a dropdown menu | Everyone | both |
+| `/userinfo [member]` | Shows a member's ID, account age, join date and roles | Everyone | secondary |
+| `/button` | Shows three example buttons | Everyone | secondary |
+| `/colorrole` | Posts the colour-role picker | Administrator | main |
 
-### Running the Bot
+### Prefix commands (`secondary.py` only)
 
-**Basic version** (`main.py` - simplified features):
-```bash
-python main.py
-```
+| Command | What it does | Permission needed |
+|---|---|---|
+| `!ping` | Shows the bot's latency | Everyone |
+| `!addrole @user <role name>` | Gives a member a role | Manage Roles |
+| `!removerole @user <role name>` | Takes a role from a member | Manage Roles |
+| `!kick @user [reason]` | Kicks a member | Kick Members |
+| `!ban @user [reason]` | Bans a member | Ban Members |
+| `!unban <user>` | Unbans by user ID, username, or old-style `name#1234` | Ban Members |
+| `!mention <text>` | Makes the bot post your text (for example to ping a role) | Administrator |
 
-**Advanced version** (`secondary.py` - full moderation):
-```bash
-python secondary.py
-```
+Kicks, bans, unbans and role changes are also posted to the mod log channel if you set one.
 
-### Available Commands
+## How auto-moderation works
 
-#### Slash Commands (/)
-
-| Command | Description | Permission Required |
-|---------|-------------|---------------------|
-| `/hello` | Bot greets you | Everyone |
-| `/print <text>` | Echo text back | Everyone |
-| `/embed` | Display an example embed | Everyone |
-| `/menu` | Show a dropdown menu | Everyone |
-| `/button` | Display interactive buttons | Everyone |
-| `/colorrole` | Create color role selection message | Administrator |
-
-#### Prefix Commands (!)
-
-| Command | Description | Permission Required |
-|---------|-------------|---------------------|
-| `!ping` | Check bot latency | Everyone |
-| `!addrole @user <role>` | Add role to user | Manage Roles |
-| `!removerole @user <role>` | Remove role from user | Manage Roles |
-| `!kick @user [reason]` | Kick a user | Kick Members |
-| `!ban @user [reason]` | Ban a user | Ban Members |
-| `!unban username#0000` | Unban a user | Ban Members |
-| `!mention <text>` | Send a mention message | Administrator |
-
-### Auto-Moderation Features
-
-**Profanity Filter**:
-- Automatically deletes messages containing banned words
-- Issues strikes to offending users
-- Auto-bans users after reaching strike threshold
-- Logs all actions to mod log channel
-
-**Spam Detection**:
-- Monitors message frequency per user
-- Auto-bans users exceeding message limit in time window
-- Configurable thresholds via environment variables
-
-**Reaction Roles**:
-- Use `/colorrole` to create a color selection message
-- Users react with emoji to get corresponding role
-- Removing reaction removes the role
-
-## Project Structure
+`secondary.py` checks every message from a human in this order:
 
 ```
-DiscordBot/
-├── main.py              # Basic bot implementation
-├── secondary.py         # Advanced bot with full moderation
-├── config.py            # Centralized configuration module
-├── utils.py             # Utility functions (JSON handling, formatting)
-├── requirements.txt     # Python dependencies
-├── strikes.json         # Persistent strike data (auto-generated)
-├── .env                 # Environment configuration (create this)
-├── .env.example         # Example environment configuration
-├── .gitignore          # Git ignore file
-├── LICENSE             # MIT License
-├── CONTRIBUTING.md     # Contribution guidelines
-└── README.md           # This file
+  new message
+       │
+       ▼
+ ┌──────────────────┐  yes   delete it ─► strike +1 (saved to strikes.json)
+ │ has banned word? │ ─────►      │
+ └──────────────────┘             ▼
+       │ no               strikes ≥ STRIKES_TO_BAN ? ──yes──► ban
+       ▼
+ ┌──────────────────┐  yes
+ │ too many msgs in │ ─────► delete it ─► ban immediately (no strikes)
+ │ the time window? │
+ └──────────────────┘
+       │ no
+       ▼
+  greeting check ("Hey") ─► run ! commands
 ```
 
-## Files Description
+**Profanity filter**
+- Case-insensitive. It matches words **inside** other words too: banning `ass` also catches `class`. Pick your list with that in mind.
+- Strikes are stored in `strikes.json`, so they survive restarts. To reset someone, delete their entry from the file while the bot is stopped.
 
-- **main.py**: Simplified version with basic commands, reaction roles, and UI components
-- **secondary.py**: Full-featured version with auto-moderation, profanity filter, spam detection, and all commands
-- **config.py**: Centralized configuration management - loads and validates all settings from `.env`
-- **utils.py**: Reusable utility functions for JSON handling, text formatting, and more
-- **strikes.json**: JSON file storing user strike counts (automatically created)
-- **.env.example**: Template for environment variables - copy to `.env` and configure
-- **requirements.txt**: List of required Python packages
-- **LICENSE**: MIT License for the project
-- **CONTRIBUTING.md**: Guidelines for contributing to the project
+**Spam detection**
+- Each user's recent message times are kept in memory. If someone sends `SPAM_MESSAGE_LIMIT` messages within `SPAM_TIME_WINDOW` seconds, they're **banned on the spot**. In DMs the bot only warns.
+- The defaults (5 messages in 7 seconds) are fairly strict. Raise the limit if your server chats fast.
 
-## Dependencies
+> ⚠️ Auto-moderation applies to **everyone, admins included**. Test it on an alt account before you rely on it.
 
-- `discord.py` - Discord API wrapper
-- `python-dotenv` - Environment variable management
-- `requests` - HTTP library
-- `aiohttp` - Async HTTP client/server
+## Reaction roles
 
-See [requirements.txt](requirements.txt) for complete list with versions.
+`main.py` only.
+
+1. Create roles named exactly **Red**, **Green**, **Blue**, **Yellow** and **Pink**.
+2. Run `/colorrole` in the channel where the picker should appear.
+3. Members react with 🟥 🟩 🟦 🟨 🩷 to get a role, and remove the reaction to lose it.
+
+The bot remembers the picker message only until it restarts. After a restart, run `/colorrole` again to post a new one.
+
+## Project structure
+
+```
+Discord-Bot/
+├── main.py            # Basic bot: reaction roles + demo slash commands
+├── secondary.py       # Moderation bot: filter, spam detection, ! commands
+├── common.py          # Shared code: config checks, base bot, basic slash commands, startup banner
+├── config.py          # Reads and checks settings from .env
+├── utils.py           # Helpers for reading and writing JSON, formatting text
+├── __version__.py     # Version number
+├── requirements.txt   # Pinned dependencies
+├── .env.example       # Settings template: copy to .env
+├── strikes.json       # Strike counts (created automatically, git-ignored)
+├── CONTRIBUTING.md
+└── LICENSE
+```
 
 ## Troubleshooting
 
-### Bot not responding to commands
-- Verify bot token is correct in `.env`
-- Check bot has proper permissions in your server
-- Ensure GUILD_ID matches your Discord server ID
-- Commands may take a minute to sync after first startup
-
-### Color roles not working
-- Create roles named exactly: Red, Green, Blue, Yellow, Pink
-- Ensure bot's role is higher than color roles in hierarchy
-- Bot needs "Manage Roles" permission
-
-### Profanity filter not working
-- Check BANNED_WORDS in `.env` is set correctly
-- Bot needs "Manage Messages" permission
-- Ensure secondary.py is being used (not main.py)
-
-### Module not found errors
-- Activate virtual environment
-- Run `pip install -r requirements.txt`
+| Problem | Fix |
+|---|---|
+| `Guild ID not found or invalid` at startup | Set `DISCORD_GUILD_ID` in `.env`. The name must be exactly that, not `SERVER_ID` or `GUILD_ID`. |
+| `PrivilegedIntentsRequired` error | Turn on the Message Content and Server Members intents in the Developer Portal (see [step 1](#1-create-the-bot-in-discord)). |
+| Slash commands don't appear | Check that the guild ID is correct and that the invite included `applications.commands`. Then restart your Discord client. |
+| `Missing Permissions` / `Forbidden` errors | Give the bot the permission it needs, and move its role above the roles and members it manages. |
+| Reaction roles do nothing | The role names must match exactly. Also, after a bot restart you need to run `/colorrole` again. |
+| Banned words aren't deleted | Make sure you're running `secondary.py` and that the bot has Manage Messages. |
+| `ModuleNotFoundError: discord` | Activate the virtual environment, then run `pip install -r requirements.txt`. |
+| Emoji crash on Windows (`UnicodeEncodeError`) | Already handled in `common.py`. If you still see it, update to the latest code. |
 
 ## Contributing
 
-We welcome contributions! Please see [CONTRIBUTING.md](CONTRIBUTING.md) for guidelines on how to contribute to this project.
+Contributions are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md). In short: fork the repo, create a `feature/…` branch, commit your changes, and open a pull request.
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/NewFeature`)
-3. Commit your changes (`git commit -m 'Add NewFeature'`)
-4. Push to the branch (`git push origin feature/NewFeature`)
-5. Open a Pull Request
-
-## Security Notes
-
-- **Never commit your `.env` file** - it contains sensitive tokens
-- Add `.env` to `.gitignore`
-- Rotate your bot token if accidentally exposed
-- Use environment variables for all sensitive configuration
+**Never commit your `.env` file.** It's already in `.gitignore`. If your token ever leaks, reset it in the Developer Portal right away.
 
 ## License
 
-This project is provided as-is for educational and personal use.
-
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## Support
-
-For issues and questions:
-- Check the [Discord.py documentation](https://discordpy.readthedocs.io/)
-- Review this README thoroughly
-- Check your bot permissions and configuration
-
----
-
-**Note**: This bot includes two versions:
-- `main.py`: Lightweight version for basic functionality
-- `secondary.py`: Production-ready version with comprehensive moderation
-
-Choose the version that best fits your needs!
+MIT. See [LICENSE](LICENSE).

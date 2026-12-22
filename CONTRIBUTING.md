@@ -6,7 +6,7 @@ Thank you for considering contributing to this Discord bot project!
 
 ### Reporting Bugs
 
-1. Check if the bug has already been reported in [Issues](https://github.com/EarnTHYPart/DiscordBot/issues)
+1. Check if the bug has already been reported in [Issues](https://github.com/Lord-OfShadows/Discord-Bot/issues)
 2. If not, create a new issue with:
    - Clear title and description
    - Steps to reproduce
